@@ -117,7 +117,7 @@ Layer 5 — EDR Monitoring    → captures everything in real time
 | `Build_Guide.pdf` | Complete build guide — every command, stage by stage |
 
 ---
-##By
+## By
 Gowtham Gowda N
 MSc Computer Networking and Cyber Security
 London Metropolitan University | Spring 2025-26
