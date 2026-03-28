@@ -118,6 +118,6 @@ Layer 5 — EDR Monitoring    → captures everything in real time
 
 ---
 ## By
-Gowtham Gowda N
-MSc Computer Networking and Cyber Security
+Gowtham Gowda N |
+MSc Computer Networking and Cyber Security |
 London Metropolitan University | Spring 2025-26
