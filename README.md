@@ -9,7 +9,7 @@
 
 # Network HQ
 
-[**Switch gateways**](https://engineeredbytop-g.github.io/network/) · [All projects](https://engineeredbytop-g.github.io/) · [Gowtham Gowda Nagaraju](https://github.com/EngineeredByTop-G)
+[**Switch gateways**](https://engineeredbytop-g.github.io/network/) · [Try this call](https://engineeredbytop-g.github.io/on-call/#network) · [All projects](https://engineeredbytop-g.github.io/) · [Gowtham Gowda Nagaraju](https://github.com/EngineeredByTop-G)
 
 I designed a Packet Tracer network for a financial headquarters with about 450 users across five departments. The simulation uses representative endpoints. It answers two questions I wanted to test together. Can the office stay connected when a gateway fails? Can guests and trading staff still reach only the networks they should?
 
