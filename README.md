@@ -1,123 +1,45 @@
-# Enterprise Network Infrastructure — Financial Services HQ
+<a href="https://engineeredbytop-g.github.io/network/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 940px)" srcset="https://raw.githubusercontent.com/EngineeredByTop-G/EngineeredByTop-G/main/work/network-small-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/EngineeredByTop-G/EngineeredByTop-G/main/work/network-wide-still.webp">
+    <source media="(max-width: 940px)" srcset="https://raw.githubusercontent.com/EngineeredByTop-G/EngineeredByTop-G/main/work/network-small.webp">
+    <img src="https://raw.githubusercontent.com/EngineeredByTop-G/EngineeredByTop-G/main/work/network-wide.webp" width="100%" alt="Network HQ. Which gateway takes over?">
+  </picture>
+</a>
 
-> Cisco Packet Tracer 8.2.2 | MSc Computer Networking and Cyber Security | London Metropolitan University
+# Network HQ
 
-A fully implemented enterprise network for a financial services headquarters accommodating 450 users across five departments. Every layer of the network stack is covered — from Layer 2 VLAN segmentation through to Layer 3 dynamic routing, gateway redundancy, wireless access, and a layered security architecture including real-time threat monitoring and automated rogue device detection.
+[**Switch gateways**](https://engineeredbytop-g.github.io/network/) · [All projects](https://engineeredbytop-g.github.io/) · [Gowtham Gowda Nagaraju](https://github.com/EngineeredByTop-G)
 
----
+I designed a Packet Tracer network for a financial headquarters with about 450 users across five departments. The simulation uses representative endpoints. It answers two questions I wanted to test together. Can the office stay connected when a gateway fails? Can guests and trading staff still reach only the networks they should?
 
-## Network Scale
+## Follow a packet
 
-| Metric | Detail |
-|---|---|
-| Users | ~450 across 5 departments |
-| Devices | 19 (2 Core, 2 Distribution, 4 Access, 2 APs, 7 PCs, 1 EDR Server, 1 Rogue PC) |
-| VLANs | 8 (HR, Finance, Trading, IT, Risk, Corp WiFi, Guest WiFi, Management) |
-| Cables | 22 |
-| Tests Passed | 16/16 |
+| Layer | What happens |
+| --- | --- |
+| Access | Four access switches and two wireless access points place devices into eight VLANs. |
+| Distribution | Two switches route between VLANs. Access lists separate guest and corporate traffic, and restrict Trading from Finance and HR. |
+| Core | Two core switches advertise routes through OSPF area 0. Equal-cost paths provide a second way through the core. |
 
----
+## The failure I tested
 
-## Architecture
+I ran a continuous ping and took DIST1 offline. **Three replies were lost** before DIST2 became active. The client kept its virtual gateway address. Restoring DIST1 verified the return path. That brief interruption is visible in the experiment.
 
-Three-tier Cisco hierarchical model:
-```
-CORE1 ─────────── CORE2
-  │                 │
-DIST1 ─── DIST2 ───┘
-  │         │
-ACCESS1-2  ACCESS3-4
-```
+## Inspect the evidence
 
-- **Core Layer** — CORE1, CORE2 (3560-24PS) — high-speed forwarding only
-- **Distribution Layer** — DIST1, DIST2 (3560-24PS) — routing, security policy, redundancy
-- **Access Layer** — ACCESS1-4 (2950-24) — end device connectivity, port security
+[Open the Packet Tracer file](Financial%20HQ.pkt) · [Technical report](Financial_Firm_Project_Report.pdf) · [Build guide](Build_Guide.pdf)
 
----
+Open the topology in Cisco Packet Tracer 8.2.2. Start with the address and port tables on pages 2–3 of the guide. Reproduce the core checks on pages 24–25, then follow the failover demonstration on page 34. Use a working copy for changes.
 
-## Technologies Implemented
+Page 24 of the technical report records 16 passing checks. The browser model illustrates that recorded result. It does not run Packet Tracer.
 
-### Layer 2
-- IEEE 802.1Q VLAN Trunking across all uplinks
-- Spanning Tree Protocol with PortFast on user ports
-- Port Security with sticky MAC — automatic rogue device detection and shutdown
-- EtherChannel LACP (IEEE 802.3ad) — DIST1 to CORE1 link aggregation
+| Checks | What the report records |
+| --- | --- |
+| 1–4 | Local connectivity, inter-VLAN routing, guest isolation and the Trading boundary |
+| 5–8 | Gateway interruption, takeover and restoration, OSPF adjacency and equal-cost routes |
+| 9–12 | DHCP relay, LACP aggregation, time synchronisation and port security |
+| 13–16 | Management access, port shutdown, DHCP snooping and ARP inspection |
 
-### Layer 3
-- Switched Virtual Interfaces (SVIs) — inter-VLAN routing at wire speed
-- OSPF Area 0 — dynamic routing with equal-cost multipath (ECMP)
-- HSRP — zero-downtime gateway failover (DIST1 Active, DIST2 Standby)
-- DHCP Relay (ip helper-address) — centralised address assignment across all VLANs
+## Scope
 
-### Security
-- Extended Named ACLs — Guest isolation + FCA Chinese Wall (Trading ↔ Finance/HR)
-- SSHv2 with RSA-1024 — encrypted management, Telnet completely disabled
-- DHCP Snooping — rogue DHCP server neutralisation
-- Dynamic ARP Inspection — ARP poisoning / man-in-the-middle prevention
-- Port Security Shutdown — any unknown device auto-shutdown on connection
-
-### Monitoring
-- Centralised EDR Server (VLAN 40) — real-time syslog from all 8 switches
-- NTP synchronisation — DIST1 stratum 3 master, all switches stratum 4
-
-### Wireless
-- Dual SSID — CORP_WIFI (VLAN 60) and GUEST_WIFI (VLAN 70)
-- WPA2-Personal AES encryption on both SSIDs
-- Guest completely isolated from corporate network via ACL
-
----
-
-## Security Highlights
-
-### Rogue Device Demo
-Any unauthorised device connecting to any port on any access switch triggers automatic port shutdown within one second — before the device can send a single ping. Port restoration requires explicit administrator intervention creating a mandatory audit trail.
-
-### FCA Chinese Wall
-Trading department cannot reach Finance or HR at the network hardware level — enforced by ACL in silicon on the distribution switch. Cannot be bypassed by any application-level action.
-
-### Layered Defence
-```
-Layer 1 — Port Security     → blocks unknown MAC at physical port
-Layer 2 — DHCP Snooping     → blocks rogue DHCP servers
-Layer 3 — Dynamic ARP Insp  → blocks ARP poisoning attacks
-Layer 4 — ACLs              → enforces regulatory compliance
-Layer 5 — EDR Monitoring    → captures everything in real time
-```
-
----
-
-## Test Results
-
-| Test | Result |
-|---|---|
-| Intra-VLAN connectivity | ✅ PASS |
-| Inter-VLAN routing (TTL=127) | ✅ PASS |
-| Guest ACL isolation | ✅ PASS |
-| Trading Chinese Wall | ✅ PASS |
-| HSRP failover (3 packets dropped) | ✅ PASS |
-| OSPF adjacency FULL state | ✅ PASS |
-| OSPF ECMP dual paths | ✅ PASS |
-| DHCP relay automatic assignment | ✅ PASS |
-| EtherChannel Po1(RU) LACP | ✅ PASS |
-| NTP synchronised stratum 4 | ✅ PASS |
-| Port security sticky MAC | ✅ PASS |
-| SSH access with banner | ✅ PASS |
-| Rogue device auto-shutdown | ✅ PASS |
-| DHCP Snooping enforcement | ✅ PASS |
-| Dynamic ARP Inspection | ✅ PASS |
-
----
-
-## Files
-
-| File | Description |
-|---|---|
-| `Financial_HQ_Final.pkt` | Complete Packet Tracer simulation file |
-| `Financial_Firm_Project_Report.pdf` | Full technical report with screenshots |
-| `Build_Guide.pdf` | Complete build guide — every command, stage by stage |
-
----
-## By
-Gowtham Gowda N |
-MSc Computer Networking and Cyber Security |
-London Metropolitan University | Spring 2025-26
+This was a Computer Networking and Cyber Security project at London Metropolitan University. The endpoint count, timings and control behaviour belong to the simulator. Page 25 discusses the limits of translating them to a production network.
